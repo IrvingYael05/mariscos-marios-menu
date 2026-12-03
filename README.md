@@ -1,59 +1,89 @@
-# MariscosMariosMenu
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.6.
+# 🦐 Mariscos Mario's — Menú Digital
 
-## Development server
+Aplicación web **Mobile-First** diseñada para el menú digital de **Mariscos Mario's**, pensada para clientes que escanean el código QR en mesa o acceden desde redes sociales. Construida para cargar al instante en datos móviles y actualizarse en segundos editando archivos de configuración TypeScript.
 
-To start a local development server, run:
+## ✨ Características principales
 
-```bash
-ng serve
+- **Diseño 100% Mobile-First:** Navegación fija por categorías con *scroll-spy* automático, hojas editoriales por sección y botones táctiles de mínimo `44px`.
+- **Resiliente a datos incompletos:** El único campo obligatorio por platillo es su `name`. Si faltan precios, fotos, CLABE, mapa o Facebook, la interfaz los oculta automáticamente sin mostrar `$0`, `$NaN` ni espacios vacíos.
+- **Galería interactiva por variantes:** Soporte para fotografía general y fotografías por preparación (`.webp`, `.png` o `.jpg`) dentro de un *Bottom Sheet* sin saturar la vista principal.
+- **Utilidades de un toque:**
+  - Indicador dinámico de horario (*Abierto ahora* / próxima apertura).
+  - Botón para llamar (`tel:`) y copiar el teléfono al portapapeles.
+  - *Bottom Sheet* con datos bancarios y copiado de CLABE sin espacios (con *fallback* para navegadores embebidos).
+  - Mapa interactivo de Google Maps (`<iframe>` con `loading="lazy"`, sin API Key) y botón directo de navegación.
+- **Ultra ligero y estático (SSG):** Angular moderno en modo **Zoneless**, *Standalone Components*, Signals y prerendering estático listo para Vercel.
+
+## 🛠️ Stack técnico
+
+- **Framework:** Angular (Standalone, Signals, `linkedSignal`, Zoneless, Prerendering SSG).
+- **Estilos:** Tailwind CSS v4.
+- **Lenguaje:** TypeScript estricto.
+- **Despliegue:** Vercel (CD automático desde `main`).
+
+## 📁 Estructura del proyecto
+
+```text
+public/
+  images/
+    dishes/                 # Fotografías de platillos y variantes (.webp / .png / .jpg)
+src/
+  app/
+    models/
+      menu.models.ts        # Contratos TypeScript de platillos y negocio
+    data/
+      business.config.ts    # Horario, teléfono, CLABE, Google Maps y Facebook
+      menu.data.ts          # Catálogo completo de secciones, platillos y precios
+    services/               # Portapapeles seguro y estado de horario en vivo
+    utils/                  # Formateo seguro de precios y CLABE
+    components/             # Header, navegación sticky, tarjetas, sheets y contacto
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## 🚀 Desarrollo local
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Instalar dependencias
 
 ```bash
-ng generate component component-name
+npm install
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Levantar servidor local accesible desde el celular en la misma red Wi-Fi
 
 ```bash
-ng generate --help
+ng serve --host 0.0.0.0
 ```
 
-## Building
-
-To build the project run:
+### Validar tipos y generar compilación estática de producción
 
 ```bash
-ng build
+npx tsc --noEmit
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## ✏️ Guía rápida de mantenimiento
 
-## Running unit tests
+Cada cambio que subas a la rama `main` dispara automáticamente un nuevo despliegue en Vercel (toma aproximadamente **30–60 segundos**).
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+### 1. Actualizar precios, platillos o descripciones
 
-```bash
-ng test
+Edita `src/app/data/menu.data.ts`:
+
+- **Agregar o cambiar precio:** reemplaza `price: null` por el monto numérico (ej. `price: 135`).
+- **Ocultar un platillo temporalmente:** agrega `available: false` al platillo o a una variante específica.
+
+### 2. Agregar fotografías de platillos o variantes
+
+1. Guarda la imagen en `public/images/dishes/` (recomendado `.webp` menor a 150 KB para carga rápida en 4G; también soporta `.png` y `.jpg`).
+2. Agrega la ruta en `image` del platillo o dentro de su variante en `src/app/data/menu.data.ts`:
+
+```typescript
+image: 'images/dishes/filete-gratinado.webp'
 ```
 
-## Running end-to-end tests
+### 3. Actualizar teléfono, CLABE, Google Maps o Facebook
 
-For end-to-end (e2e) testing, run:
+Edita `src/app/data/business.config.ts`:
 
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **Google Maps embebido:** abre la ubicación en Google Maps → *Compartir* → *Insertar un mapa* → copia únicamente la URL dentro de `src="..."` y pégala en `mapsEmbedUrl`.
+- **CLABE:** escríbela en `transferInfo.clabe` (con o sin espacios; la app los limpia automáticamente al copiar).
