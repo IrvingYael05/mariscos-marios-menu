@@ -67,7 +67,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         name: 'Caldo de Camarón',
         shortDescription: 'Incluye camarón, papa, zanahoria, cilantro, cebolla, aguacate y pan.',
         badge: 'Favorito',
-        price: 100,
+        price: null,
         image: null,
       },
       {
