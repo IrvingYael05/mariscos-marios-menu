@@ -16,7 +16,7 @@ import { Dish, MenuCategory } from './models/menu.models';
 import { isCompactCategory } from './utils/formatters';
 import { HeaderHeroComponent } from './components/header-hero/header-hero.component';
 import { CategoryNavComponent } from './components/category-nav/category-nav.component';
-import { DishCardComponent } from './components/dish-card/dish-card.component';
+import { DishCardComponent, DishSelection } from './components/dish-card/dish-card.component';
 import { DishDetailSheetComponent } from './components/dish-detail-sheet/dish-detail-sheet.component';
 import { TransferSheetComponent } from './components/transfer-sheet/transfer-sheet.component';
 import { ContactLocationComponent } from './components/contact-location/contact-location.component';
@@ -147,8 +147,11 @@ import { ContactLocationComponent } from './components/contact-location/contact-
       </footer>
 
       <!-- Bottom Sheet de detalle de platillo -->
-      <app-dish-detail-sheet [dish]="selectedDish()" (closeSheet)="selectedDish.set(null)" />
-
+      <app-dish-detail-sheet
+        [dish]="selectedDish()?.dish ?? null"
+        [initialVariantLabel]="selectedDish()?.variantLabel"
+        (closeSheet)="selectedDish.set(null)"
+      />
       <!-- Bottom Sheet de transferencias -->
       <app-transfer-sheet
         [open]="transferOpen()"
@@ -160,7 +163,7 @@ import { ContactLocationComponent } from './components/contact-location/contact-
 })
 export class App {
   protected readonly businessConfig = BUSINESS_CONFIG;
-  protected readonly selectedDish = signal<Dish | null>(null);
+  protected readonly selectedDish = signal<DishSelection | null>(null);
   protected readonly transferOpen = signal(false);
 
   // Filtra platillos con available === false y categorías vacías automáticamente

@@ -21,9 +21,9 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         shortDescription:
           'Incluye hasta 2 tipos de mariscos, cebolla, cilantro, aguacate, cátsup y galletas.',
         variants: [
-          { label: 'Chico', price: 65 },
-          { label: 'Mediano', price: 100 },
-          { label: 'Grande', price: 125 },
+          { label: 'Chico', price: null },
+          { label: 'Mediano', price: null },
+          { label: 'Grande', price: null },
         ],
         image: null,
       },

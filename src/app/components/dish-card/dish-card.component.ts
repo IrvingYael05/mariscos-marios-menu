@@ -3,6 +3,11 @@ import { NgOptimizedImage } from '@angular/common';
 import { Dish } from '../../models/menu.models';
 import { formatPrice, getVisibleVariants, isDishExpandable } from '../../utils/formatters';
 
+export interface DishSelection {
+  dish: Dish;
+  variantLabel?: string;
+}
+
 @Component({
   selector: 'app-dish-card',
   standalone: true,
@@ -55,7 +60,7 @@ import { formatPrice, getVisibleVariants, isDishExpandable } from '../../utils/f
                 <span
                   class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-shrimp"
                 >
-                  • {{ dish().badge }}
+                  - {{ dish().badge }}
                 </span>
               }
             </div>
@@ -86,8 +91,8 @@ import { formatPrice, getVisibleVariants, isDishExpandable } from '../../utils/f
             </span>
           }
 
-          <!-- Miniatura futura .webp (invisible mientras image sea null) -->
-          @if (dish().image; as imgSrc) {
+          <!-- Miniatura representativa .webp (del platillo o de su primera variante con foto) -->
+          @if (coverImage(); as imgSrc) {
             <div
               class="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-brand-cream ring-1 ring-brand-espresso/10 sm:h-22 sm:w-22"
             >
@@ -97,6 +102,13 @@ import { formatPrice, getVisibleVariants, isDishExpandable } from '../../utils/f
                 fill
                 class="object-cover transition duration-300 group-hover:scale-105"
               />
+              @if (photoCount() > 1) {
+                <span
+                  class="absolute bottom-1 right-1 rounded-md bg-brand-espresso/80 px-1.5 py-0.5 text-[10px] font-bold text-brand-cream backdrop-blur-xs"
+                >
+                  +{{ photoCount() - 1 }}
+                </span>
+              }
             </div>
           }
         </div>
@@ -112,8 +124,10 @@ import { formatPrice, getVisibleVariants, isDishExpandable } from '../../utils/f
                 Tamaños
               </span>
               @for (variant of visibleVariants(); track variant.label) {
-                <div
-                  class="inline-flex items-baseline gap-1.5 rounded-lg border border-brand-espresso/15 bg-brand-cream/65 px-2.5 py-1 text-xs"
+                <button
+                  type="button"
+                  (click)="$event.stopPropagation(); onSelect(variant.label)"
+                  class="inline-flex items-baseline gap-1.5 rounded-lg border border-brand-espresso/15 bg-brand-cream/65 px-2.5 py-1 text-xs transition hover:border-brand-shrimp/40"
                 >
                   <span class="font-bold tracking-wide text-brand-espresso">
                     {{ variant.label }}
@@ -125,17 +139,40 @@ import { formatPrice, getVisibleVariants, isDishExpandable } from '../../utils/f
                       {{ vPrice }}
                     </span>
                   }
-                </div>
+                </button>
               }
             </div>
           } @else {
             <!-- Sub-lista con acento lateral para preparaciones (Filetes, Camarones, etc.) -->
             <ul class="mt-3.5 space-y-2.5 border-l-2 border-brand-amber/80 pl-3.5">
               @for (variant of visibleVariants(); track variant.label) {
-                <li class="flex items-baseline justify-between gap-3">
+                <li
+                  (click)="$event.stopPropagation(); onSelect(variant.label)"
+                  class="flex items-baseline justify-between gap-3"
+                >
                   <div class="min-w-0">
-                    <span class="text-[13px] font-bold text-brand-terracotta sm:text-sm">
-                      {{ variant.label }}
+                    <span
+                      class="inline-flex items-center gap-1.5 text-[13px] font-bold text-brand-terracotta sm:text-sm"
+                    >
+                      <span>{{ variant.label }}</span>
+                      @if (variant.image) {
+                        <svg
+                          aria-label="Tiene fotografía"
+                          class="h-3.5 w-3.5 text-brand-espresso/35"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                          <circle cx="8.5" cy="10" r="1.5" />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="m21 15-4.5-4.5L7 19"
+                          />
+                        </svg>
+                      }
                     </span>
                     @if (variant.description) {
                       <p
@@ -169,12 +206,34 @@ import { formatPrice, getVisibleVariants, isDishExpandable } from '../../utils/f
 export class DishCardComponent {
   readonly dish = input.required<Dish>();
   readonly compact = input<boolean>(false);
-  readonly selectDish = output<Dish>();
+  readonly selectDish = output<DishSelection>();
 
   protected readonly visibleVariants = computed(() => getVisibleVariants(this.dish()));
   protected readonly hasVariants = computed(() => this.visibleVariants().length > 0);
   protected readonly formattedPrice = computed(() => formatPrice(this.dish().price));
   protected readonly expandable = computed(() => !this.compact() && isDishExpandable(this.dish()));
+
+  // Prioriza la foto principal; si no existe, usa la primera variante con foto
+  protected readonly coverImage = computed<string | null>(() => {
+    const main = this.dish().image?.trim();
+    if (main) return main;
+    return (
+      this.visibleVariants()
+        .find((v) => v.image?.trim())
+        ?.image?.trim() ?? null
+    );
+  });
+
+  // Cuenta fotos distintas para mostrar el "+N" solo cuando hay galería
+  protected readonly photoCount = computed<number>(() => {
+    const unique = new Set<string>();
+    const main = this.dish().image?.trim();
+    if (main) unique.add(main);
+    for (const v of this.visibleVariants()) {
+      if (v.image?.trim()) unique.add(v.image.trim());
+    }
+    return unique.size;
+  });
 
   protected readonly isSizePillLayout = computed(() =>
     this.visibleVariants().every((v) => !v.description?.trim() && v.label.length <= 6),
@@ -184,9 +243,9 @@ export class DishCardComponent {
     return formatPrice(price);
   }
 
-  protected onSelect(): void {
+  protected onSelect(variantLabel?: string): void {
     if (this.expandable()) {
-      this.selectDish.emit(this.dish());
+      this.selectDish.emit({ dish: this.dish(), variantLabel });
     }
   }
 }

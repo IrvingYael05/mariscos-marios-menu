@@ -6,16 +6,22 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   output,
 } from '@angular/core';
-import { isPlatformBrowser, NgOptimizedImage } from '@angular/common';
-import { Dish } from '../../models/menu.models';
+import { isPlatformBrowser } from '@angular/common';
+import { Dish, PriceOption } from '../../models/menu.models';
 import { formatPrice, getVisibleVariants } from '../../utils/formatters';
+
+interface PhotoSlide {
+  id: string;
+  label: string;
+  src: string;
+}
 
 @Component({
   selector: 'app-dish-detail-sheet',
   standalone: true,
-  imports: [NgOptimizedImage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown.escape)': 'closeSheet.emit()',
@@ -59,13 +65,63 @@ import { formatPrice, getVisibleVariants } from '../../utils/formatters';
             </button>
           </div>
 
-          <!-- Fotografía futura .webp (solo se renderiza cuando existe) -->
-          @if (item.image; as imgSrc) {
+          <!-- Galería integrada: foto + pestañas editoriales como el menú principal -->
+          @if (activeSlide(); as slide) {
             <div class="px-5 pb-4">
               <div
-                class="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-brand-cream ring-1 ring-brand-espresso/10"
+                class="overflow-hidden rounded-2xl bg-brand-cream/60 ring-1 ring-brand-espresso/10"
               >
-                <img [ngSrc]="imgSrc" [alt]="item.name" fill priority class="object-cover" />
+                <div class="relative aspect-[16/10] w-full overflow-hidden bg-brand-cream">
+                  <img
+                    [src]="slide.src"
+                    [alt]="item.name + ' - ' + slide.label"
+                    decoding="async"
+                    class="h-full w-full object-cover transition-opacity duration-200"
+                  />
+                  <!-- Solo muestra etiqueta sobre la foto si hay 1 sola foto y es de una variante -->
+                  @if (photoSlides().length === 1 && slide.id !== '__general__') {
+                    <span
+                      class="absolute bottom-2.5 left-2.5 rounded-lg bg-brand-espresso/80 px-2.5 py-1 text-[11px] font-bold tracking-wide text-brand-cream backdrop-blur-xs"
+                    >
+                      {{ slide.label }}
+                    </span>
+                  }
+                </div>
+
+                <!-- Pestañas editoriales integradas al pie de la imagen -->
+                @if (photoSlides().length > 1) {
+                  <div
+                    role="tablist"
+                    aria-label="Fotografías por opción"
+                    class="no-scrollbar flex items-center gap-5 overflow-x-auto border-t border-brand-espresso/10 bg-brand-cream/80 px-4"
+                  >
+                    @for (photo of photoSlides(); track photo.id) {
+                      @let isCurrent = slide.id === photo.id;
+                      <button
+                        type="button"
+                        role="tab"
+                        [attr.aria-selected]="isCurrent"
+                        (click)="selectSlide(photo.id)"
+                        class="relative min-h-[44px] shrink-0 py-2.5 font-display text-sm font-bold tracking-tight transition-colors active:opacity-75"
+                        [class]="
+                          isCurrent
+                            ? 'text-brand-espresso'
+                            : 'text-brand-espresso/45 hover:text-brand-terracotta'
+                        "
+                      >
+                        <span>{{ photo.label }}</span>
+                        <span
+                          class="absolute inset-x-0 bottom-0 h-[3px] rounded-full transition-all duration-200"
+                          [class]="
+                            isCurrent
+                              ? 'scale-x-100 bg-brand-shrimp opacity-100'
+                              : 'scale-x-50 bg-transparent opacity-0'
+                          "
+                        ></span>
+                      </button>
+                    }
+                  </div>
+                }
               </div>
             </div>
           }
@@ -83,7 +139,7 @@ import { formatPrice, getVisibleVariants } from '../../utils/formatters';
                   <p
                     class="mb-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-shrimp"
                   >
-                    • {{ item.badge }}
+                    - {{ item.badge }}
                   </p>
                 }
               </div>
@@ -126,39 +182,79 @@ import { formatPrice, getVisibleVariants } from '../../utils/formatters';
             <!-- Opciones / Variantes en lista editorial limpia -->
             @if (variants().length) {
               <div class="mt-6">
-                <p
-                  class="mb-2 text-[13px] font-bold uppercase tracking-[0.20em] text-brand-espresso"
-                >
-                  Opciones
-                </p>
+                <div class="mb-2 flex items-baseline justify-between gap-2">
+                  <p class="text-[13px] font-bold uppercase tracking-[0.20em] text-brand-espresso">
+                    Opciones
+                  </p>
+                </div>
 
                 <ul class="divide-y divide-brand-espresso/10 border-y border-brand-espresso/10">
                   @for (variant of variants(); track variant.label) {
-                    <li class="flex items-baseline justify-between gap-3 py-3">
-                      <div class="min-w-0">
-                        <p class="font-display text-base font-bold text-brand-terracotta">
-                          {{ variant.label }}
-                        </p>
-                        @if (variant.description) {
+                    @let hasOwnPhoto = !!variant.image?.trim();
+                    @let isSelected = hasOwnPhoto && activeSlide()?.id === variant.label;
+                    <li class="py-1">
+                      <button
+                        type="button"
+                        [disabled]="!hasOwnPhoto"
+                        (click)="selectVariant(variant)"
+                        class="flex w-full items-baseline justify-between gap-3 rounded-xl py-2.5 text-left transition-colors"
+                        [class]="
+                          hasOwnPhoto
+                            ? isSelected
+                              ? 'bg-brand-cream/85 px-3'
+                              : 'cursor-pointer px-3 hover:bg-brand-cream/45'
+                            : 'cursor-default px-0'
+                        "
+                      >
+                        <div class="min-w-0">
                           <p
-                            class="mt-0.5 text-xs leading-relaxed text-brand-espresso/70 sm:text-[13px]"
+                            class="inline-flex items-center gap-1.5 font-display text-base font-bold"
+                            [class]="isSelected ? 'text-brand-shrimp' : 'text-brand-terracotta'"
                           >
-                            {{ variant.description }}
+                            <span>{{ variant.label }}</span>
+                            @if (hasOwnPhoto) {
+                              <svg
+                                aria-hidden="true"
+                                class="h-3.5 w-3.5 shrink-0"
+                                [class]="
+                                  isSelected ? 'text-brand-shrimp' : 'text-brand-espresso/40'
+                                "
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                              >
+                                <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                                <circle cx="8.5" cy="10" r="1.5" />
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="m21 15-4.5-4.5L7 19"
+                                />
+                              </svg>
+                            }
                           </p>
-                        }
-                      </div>
+                          @if (variant.description) {
+                            <p
+                              class="mt-0.5 text-xs leading-relaxed text-brand-espresso/70 sm:text-[13px]"
+                            >
+                              {{ variant.description }}
+                            </p>
+                          }
+                        </div>
 
-                      @if (formatVariantPrice(variant.price); as vPrice) {
-                        <span
-                          class="shrink-0 font-display text-base font-extrabold tabular-nums text-brand-shrimp"
-                        >
-                          {{ vPrice }}
-                        </span>
-                      } @else if (variant.priceNote) {
-                        <span class="shrink-0 text-xs font-semibold text-brand-terracotta">
-                          {{ variant.priceNote }}
-                        </span>
-                      }
+                        @if (formatVariantPrice(variant.price); as vPrice) {
+                          <span
+                            class="shrink-0 font-display text-base font-extrabold tabular-nums text-brand-shrimp"
+                          >
+                            {{ vPrice }}
+                          </span>
+                        } @else if (variant.priceNote) {
+                          <span class="shrink-0 text-xs font-semibold text-brand-terracotta">
+                            {{ variant.priceNote }}
+                          </span>
+                        }
+                      </button>
                     </li>
                   }
                 </ul>
@@ -181,6 +277,7 @@ import { formatPrice, getVisibleVariants } from '../../utils/formatters';
 })
 export class DishDetailSheetComponent {
   readonly dish = input<Dish | null>(null);
+  readonly initialVariantLabel = input<string | undefined>(undefined);
   readonly closeSheet = output<void>();
 
   private readonly platformId = inject(PLATFORM_ID);
@@ -189,6 +286,52 @@ export class DishDetailSheetComponent {
     const item = this.dish();
     return item ? getVisibleVariants(item) : [];
   });
+
+  // Lista ordenada de fotos disponibles: General (si existe) + cada variante que tenga foto
+  protected readonly photoSlides = computed<PhotoSlide[]>(() => {
+    const item = this.dish();
+    if (!item) return [];
+
+    const slides: PhotoSlide[] = [];
+    const main = item.image?.trim();
+    if (main) {
+      slides.push({ id: '__general__', label: 'General', src: main });
+    }
+
+    for (const variant of this.variants()) {
+      const src = variant.image?.trim();
+      if (src) {
+        slides.push({ id: variant.label, label: variant.label, src });
+      }
+    }
+
+    return slides;
+  });
+
+  // Se reinicia automáticamente al abrir un platillo nuevo o tocar una variante desde la tarjeta
+  protected readonly activePhotoId = linkedSignal<string | null>(() => {
+    const slides = this.photoSlides();
+    if (!slides.length) return null;
+
+    const initial = this.initialVariantLabel();
+    if (initial && slides.some((s) => s.id === initial)) {
+      return initial;
+    }
+
+    return slides[0].id;
+  });
+
+  protected readonly activeSlide = computed<PhotoSlide | null>(() => {
+    const slides = this.photoSlides();
+    if (!slides.length) return null;
+
+    const currentId = this.activePhotoId();
+    return slides.find((s) => s.id === currentId) ?? slides[0];
+  });
+
+  protected readonly hasVariantPhotos = computed(() =>
+    this.variants().some((v) => Boolean(v.image?.trim())),
+  );
 
   protected readonly formattedPrice = computed(() => formatPrice(this.dish()?.price));
 
@@ -202,6 +345,15 @@ export class DishDetailSheetComponent {
         });
       }
     });
+  }
+
+  protected selectSlide(id: string): void {
+    this.activePhotoId.set(id);
+  }
+
+  protected selectVariant(variant: PriceOption): void {
+    if (!variant.image?.trim()) return;
+    this.activePhotoId.set(variant.label);
   }
 
   protected formatVariantPrice(price?: number | null): string | null {
