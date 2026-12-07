@@ -21,11 +21,11 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         shortDescription:
           'Incluye hasta 2 tipos de mariscos, cebolla, cilantro, aguacate, cátsup y galletas.',
         variants: [
-          { label: 'Chico', price: null },
-          { label: 'Mediano', price: null },
-          { label: 'Grande', price: null },
+          { label: 'Chico', price: null, image: "images/dishes/barra-fria/coctel-tradicional/coctel-chico.jpg" },
+          { label: 'Mediano', price: null, image: "images/dishes/barra-fria/coctel-tradicional/coctel-mediano.jpg" },
+          { label: 'Grande', price: null, image: "images/dishes/barra-fria/coctel-tradicional/coctel-grande.jpg"},
         ],
-        image: null,
+        image: "images/dishes/barra-fria/coctel-tradicional/coctel-grande.jpg",
       },
       {
         id: 'coctel-vuelve-a-la-vida',
@@ -34,10 +34,10 @@ export const MENU_CATEGORIES: MenuCategory[] = [
           'Incluye todos nuestros tipos de mariscos, cebolla, cilantro, aguacate, cátsup y galletas.',
         badge: '',
         variants: [
-          { label: 'Mediano', price: null },
-          { label: 'Grande', price: null },
+          { label: 'Mediano', price: null, image: "images/dishes/barra-fria/coctel-tradicional/coctel-mediano.jpg" },
+          { label: 'Grande', price: null, image: "images/dishes/barra-fria/coctel-tradicional/coctel-grande.jpg"},
         ],
-        image: null,
+        image: "images/dishes/barra-fria/coctel-tradicional/coctel-grande.jpg",
       },
       {
         id: 'ensalada-de-mariscos',
@@ -45,7 +45,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         shortDescription:
           'Incluye todos nuestros tipos de mariscos, cebolla, cilantro, jitomate, aguacate, mayonesa y totopos.',
         price: null,
-        image: null,
+        image: "images/dishes/barra-fria/ensalada-de-mariscos/ensalada.jpg",
       },
       {
         id: 'tostadas',
@@ -53,7 +53,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         shortDescription:
           'Incluye los tipos de mariscos de tu preferencia, col, jitomate, cebolla, cilantro y aguacate.',
         price: null,
-        image: null,
+        image: "images/dishes/barra-fria/tostadas/tostada.jpg",
       },
     ],
   },
@@ -68,7 +68,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         shortDescription: 'Incluye camarón, papa, zanahoria, cilantro, cebolla, aguacate y pan.',
         badge: 'Favorito',
         price: null,
-        image: null,
+        image: "images/dishes/caldos-y-sopas/caldo-de-camaron/caldo.jpg",
       },
       {
         id: 'sopa-de-mariscos',
@@ -76,7 +76,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         shortDescription:
           'Incluye todos nuestros tipos de mariscos, papa, zanahoria, cilantro, cebolla, aguacate y pan.',
         price: null,
-        image: null,
+        image: "images/dishes/caldos-y-sopas/sopa-de-mariscos/sopa.jpg",
       },
       {
         id: 'cazuela-de-mariscos',
@@ -85,7 +85,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
           'Incluye todos nuestros tipos de mariscos, queso, papa, zanahoria, cilantro, cebolla, aguacate y pan.',
         badge: '',
         price: null,
-        image: null,
+        image: "images/dishes/caldos-y-sopas/cazuela-de-mariscos/cazuela.jpg",
       },
     ],
   },
@@ -106,11 +106,13 @@ export const MENU_CATEGORIES: MenuCategory[] = [
             label: 'Clásico',
             description: 'Filete de pescado empanizado dorado al momento.',
             price: null,
+            image: "images/dishes/especialidades/filete-empanizado/filete-empanizado.jpg"
           },
           {
             label: 'Gratinado',
             description: 'Filete empanizado con queso derretido encima.',
             price: null,
+            image: "images/dishes/especialidades/filete-empanizado/filete-empanizado-gratinado.jpg"
           },
           {
             label: 'A la Diabla',
@@ -123,7 +125,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
             price: null,
           },
         ],
-        image: null,
+        image: "images/dishes/especialidades/filete-empanizado/filete-empanizado.jpg",
       },
       {
         id: 'filete-a-la-plancha',
@@ -139,6 +141,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
             label: 'Relleno',
             description: 'Filete relleno de mariscos con queso derretido encima.',
             price: null,
+            image: "images/dishes/especialidades/filete-a-la-plancha/filete-relleno.jpg"
           },
           {
             label: 'A la Diabla',
@@ -163,19 +166,22 @@ export const MENU_CATEGORIES: MenuCategory[] = [
             label: 'Empanizados',
             description: 'Camarones empanizados acompañados con aderezo especial.',
             price: null,
+            image: "images/dishes/especialidades/camarones/camarones-empanizados.jpg"
           },
           {
             label: 'A la Diabla',
             description: 'Camarones bañados en salsa especial picosa.',
             price: null,
+            image: "images/dishes/especialidades/camarones/camarones-a-la-diabla.jpg"
           },
           {
             label: 'Al Mojo de Ajo',
             description: 'Camarones fritos con ajo.',
             price: null,
+            image: "images/dishes/especialidades/camarones/camarones-al-mojo-de-ajo.jpg"
           },
         ],
-        image: null,
+        image: "images/dishes/especialidades/camarones/camarones-al-mojo-de-ajo.jpg",
       },
       {
         id: 'mariscadas',
@@ -186,14 +192,16 @@ export const MENU_CATEGORIES: MenuCategory[] = [
             label: 'A la Diabla',
             description: 'Todos nuestros tipos de mariscos bañados en salsa especial picosa.',
             price: null,
+            image: "images/dishes/especialidades/mariscadas/mariscadas-a-la-diabla.jpg"
           },
           {
             label: 'Al Mojo de Ajo',
             description: 'Todos nuestros tipos de mariscos fritos con ajo.',
             price: null,
+            image: "images/dishes/especialidades/mariscadas/mariscadas-al-mojo-de-ajo.jpg"
           },
         ],
-        image: null,
+        image: "images/dishes/especialidades/mariscadas/mariscadas-al-mojo-de-ajo.jpg",
       },
       {
         id: 'mojarra',
@@ -205,19 +213,22 @@ export const MENU_CATEGORIES: MenuCategory[] = [
             label: 'Frita',
             description: 'Mojarra frita dorada al punto.',
             price: null,
+            image: "images/dishes/especialidades/mojarra/mojarra-frita.jpg"
           },
           {
             label: 'A la Diabla',
             description: 'Mojarra frita bañada en salsa especial picosa.',
             price: null,
+            image: "images/dishes/especialidades/mojarra/mojarra-a-la-diabla.jpg"
           },
           {
             label: 'Al Mojo de Ajo',
             description: 'Mojarra frita con ajo.',
             price: null,
+            image: "images/dishes/especialidades/mojarra/mojarra-al-mojo-de-ajo.jpg"
           },
         ],
-        image: null,
+        image: "images/dishes/especialidades/mojarra/mojarra-frita.jpg",
       },
     ],
   },

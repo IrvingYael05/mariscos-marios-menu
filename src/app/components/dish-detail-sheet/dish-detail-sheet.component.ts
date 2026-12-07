@@ -158,7 +158,6 @@ interface PhotoSlide {
               <p
                 class="mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-brand-amber/25 px-2.5 py-1 text-xs font-bold text-brand-espresso"
               >
-                <span class="h-1.5 w-1.5 rounded-full bg-brand-shrimp"></span>
                 {{ item.priceNote }}
               </p>
             }
